@@ -118,5 +118,9 @@
       ],
       "changed_byte_count": 57
     }
+  ],
+  "supported_system_versions": [
+    "2995",
+    "3001"
   ]
 }

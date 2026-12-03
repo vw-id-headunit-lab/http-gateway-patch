@@ -59,7 +59,7 @@ recover(){
 case "$ACTION" in
   check)
     identify || fail 'unsupported ELF hash/version'
-    echo "$STATE $KIND $CURRENT_SHA";;
+    echo "$STATE $KIND $CURRENT_SHA baseline=$VARIANT";;
   apply)
     identify || fail 'unsupported ELF hash/version'
     [ "$STATE" != PATCHED ] || { echo "ALREADY_PATCHED: $KIND";exit 0; }

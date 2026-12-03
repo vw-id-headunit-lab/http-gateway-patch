@@ -27,7 +27,7 @@ def ranges(before, after):
         yield len(before), after[len(before):]
 
 
-def generate(factory, modified, output):
+def generate(factory, modified, output, system_version="2995"):
     for directory in (factory, modified, output):
         directory = directory.resolve()
         if directory == ROOT or ROOT in directory.parents:
@@ -36,14 +36,18 @@ def generate(factory, modified, output):
         raise ValueError("output directory must be empty")
     output.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_bytes())
-    lines = ["# kind variant input_sha output_sha input_size output_size payload_directory\n"]
+    if system_version not in manifest["supported_system_versions"]:
+        raise ValueError("unsupported system version")
+    artifacts = manifest["artifacts"] if system_version == "2995" else json.loads((ROOT / "compatibility.json").read_bytes())["artifacts"]
     stats = []
-    for artifact in manifest["artifacts"]:
+    for artifact in artifacts:
         name = artifact["name"]
         before = (factory / name).read_bytes()
         after = (modified / name).read_bytes()
         if sha(before) != artifact["original_sha256"] or sha(after) != artifact["modified_sha256"]:
             raise ValueError("factory/output hash differs: " + name)
+        if len(before) != artifact["original_size"] or len(after) != artifact["modified_size"]:
+            raise ValueError("factory/output size differs: " + name)
         relative = Path("payload") / name / "factory"
         directory = output / relative
         directory.mkdir(parents=True)
@@ -51,16 +55,19 @@ def generate(factory, modified, output):
         rows = []
         for index, (offset, data) in enumerate(ranges(before, after)):
             filename = f"{index:03d}.bin"
+            if data != (ROOT / relative / filename).read_bytes():
+                raise ValueError("shared delta chunk differs: " + name)
             (directory / filename).write_bytes(data)
             rows.append(f"{offset} {len(data)} {filename}\n")
             rebuilt[offset:offset + len(data)] = data
         if bytes(rebuilt) != after:
             raise ValueError("delta output differs")
+        if "".join(rows) != (ROOT / relative / "ranges.tsv").read_text():
+            raise ValueError("shared delta ranges differ")
         (directory / "ranges.tsv").write_text("".join(rows), encoding="ascii", newline="\n")
-        lines.append(f"{name} factory {sha(before)} {sha(after)} {len(before)} {len(after)} {relative.as_posix()}\n")
-        stats.append({"name": name, "baseline": "factory", "changed_bytes": sum(len(x) for _, x in ranges(before, after)),
+        stats.append({"name": name, "system_version": system_version, "changed_bytes": sum(len(x) for _, x in ranges(before, after)),
                       "exact_v5_output": True})
-    (output / "targets.tsv").write_text("".join(lines), encoding="ascii", newline="\n")
+    (output / "targets.tsv").write_bytes((ROOT / "targets.tsv").read_bytes())
     print(json.dumps({"result": "PASS", "artifacts": stats}, indent=2))
 
 
@@ -69,5 +76,6 @@ if __name__ == "__main__":
     parser.add_argument("--factory-dir", required=True, type=Path)
     parser.add_argument("--modified-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--system-version", choices=("2995", "3001"), default="2995")
     args = parser.parse_args()
-    generate(args.factory_dir, args.modified_dir, args.output)
+    generate(args.factory_dir, args.modified_dir, args.output, args.system_version)

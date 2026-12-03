@@ -1,0 +1,27 @@
+{
+  "system_version": "3001",
+  "artifacts": [
+    {
+      "name": "http-gateway",
+      "original_sha256": "77be573a659792e395349353e88a2a917d96e1b2353f53877a59a930661d0c99",
+      "modified_sha256": "a57a42f6a4a93d9aba7592ea87274cba0d7ee0b24cc4d4f85ee0854b7a3a4182",
+      "original_size": 511312,
+      "modified_size": 511312
+    },
+    {
+      "name": "http-gateway-b2b",
+      "original_sha256": "20cd59cfbae011183ae98a2d80e78fb7cfab437a839cc34ba9551d581b8c550c",
+      "modified_sha256": "9cf5da71ec04f31d8c297b37ab8ad4dcc1f77faaefaa84f912e072ddce8823fb",
+      "original_size": 511320,
+      "modified_size": 511320
+    }
+  ],
+  "delta": "Reuse the unchanged upstream factory payload: 57 changed bytes in 12 ranges per executable.",
+  "verification": {
+    "text_offset": 98304,
+    "text_size": 302524,
+    "patched_text_sha256": "7ca6a9ea743b4391dba56da5dbc2db34e15e69880dcff4871497bbb7d7bbf10a",
+    "comparison": "Both reconstructed 3001 executables have byte-identical executable sections to the corresponding upstream 2995 v5. Remaining differences are GNU build-id, build-path strings in .rodata, and .gnu_debuglink.",
+    "scope": "Static comparison and remote runtime validation; full vehicle reboot acceptance remains unverified."
+  }
+}

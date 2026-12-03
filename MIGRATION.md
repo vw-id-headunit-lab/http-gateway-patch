@@ -2,7 +2,7 @@
 
 ## 当前树与新发布包
 
-删除原仓库根目录的完整 `http-gateway`、`http-gateway-b2b`，替换为直接从原厂文件生成的 `payload/*/factory/` 差量。每份主程序只包含 57 个实际变化字节；保留原有 manage/boot-restore 接口及现有 TLS 配套库，不退回旧版补丁。
+删除原仓库根目录的完整 `http-gateway`、`http-gateway-b2b`，替换为直接从原厂文件生成的 `payload/*/factory/` 差量。2995、3001 共用同一差量，每份主程序只包含 57 个实际变化字节；保留原有 manage/boot-restore 接口及现有 TLS 配套库，不退回旧版补丁。
 
 使用本机 `/lge/app_ro/http-gateway` 的原厂输入，完整输入/输出和测试备份均放在仓库之外。`PAYLOADSUMS.sha256` 校验清单与差量，`SHA256SUMS` 校验所有运行时文件。新 ZIP 与源码树使用同一白名单审核函数；禁止把完整主程序、分析资料和旧 ZIP 混入。
 

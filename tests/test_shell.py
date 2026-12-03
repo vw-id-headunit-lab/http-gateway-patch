@@ -115,7 +115,7 @@ class ShellTests(unittest.TestCase):
 
     def test_file_transactions(self):
         for name in ("http-gateway", "http-gateway-b2b"):
-            for variant in ("factory",):
+            for variant in ("factory", "factory-3001"):
                 for mode in ("normal", "unknown-input", "corrupt-payload", "external-edit", "partial-commit"):
                     with self.subTest(name=name, variant=variant, mode=mode):
                         self.scenario(name, variant, mode)

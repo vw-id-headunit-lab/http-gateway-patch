@@ -1,4 +1,5 @@
 import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -63,8 +64,24 @@ class DistributionTests(unittest.TestCase):
 
     def test_only_factory_inputs_listed(self):
         rows = [r.split() for r in (ROOT / "targets.tsv").read_text().splitlines() if not r.startswith("#")]
-        self.assertEqual(len(rows), 2)
-        self.assertTrue(all(row[1] == "factory" for row in rows))
+        self.assertEqual(len(rows), 4)
+        self.assertEqual({row[1] for row in rows}, {"factory", "factory-3001"})
+        for name in ("http-gateway", "http-gateway-b2b"):
+            self.assertEqual({row[6] for row in rows if row[0] == name}, {f"payload/{name}/factory"})
+
+    def test_reject_missing_3001_target(self):
+        files = tree_files(ROOT)
+        files["targets.tsv"] = b"\n".join(row for row in files["targets.tsv"].splitlines() if b"factory-3001" not in row) + b"\n"
+        with self.assertRaisesRegex(ValueError, "missing target variant"):
+            audit(files)
+
+    def test_reject_3001_output_from_other_baseline(self):
+        files = tree_files(ROOT)
+        old = json.loads(files["manifest.json"])["artifacts"][0]["modified_sha256"]
+        new = json.loads(files["compatibility.json"])["artifacts"][0]["modified_sha256"]
+        files["targets.tsv"] = files["targets.tsv"].replace(new.encode(), old.encode())
+        with self.assertRaisesRegex(ValueError, "pinned manifest"):
+            audit(files)
 
     def test_reject_tls_helper_replacement(self):
         files = tree_files(ROOT)
